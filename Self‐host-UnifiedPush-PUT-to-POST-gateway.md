@@ -42,7 +42,7 @@ ctrl + c
 $ gunicorn -D -w 4 -k uvicorn.workers.UvicornWorker main:app
 ```
 
-Ideally you should use systemd instead to run it.
+Ideally you should use systemd or your init system to avoid run it manually each time.
 
 For more information:
 
