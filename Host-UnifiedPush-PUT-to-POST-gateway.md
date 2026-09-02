@@ -1,19 +1,64 @@
+Mercurygram receives Telegram's WebPush notifications through a gateway that
+folds the `Encryption` and `Crypto-Key` headers into the request body, because
+UnifiedPush distributors forward only the body. The default gateway is
+`https://p2p.belloworld.it/`; this page is about running your own.
+
+All three implementations expose the same routes:
+
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/aesgcm?e=<url>` | WebPush: folds the headers into the body, forwards to your distributor endpoint |
+| `PUT` | `/<url>` | Simple Push: waits 200 ms for a matching POST; suppresses the duplicate wake-up if one arrived, else forwards the wake-up |
+| `POST` `PUT` | `/fcm/<token>` | Same, but the destination is FCM and the gateway VAPID-signs the push (only needed for the built-in **Google FCM** distributor entry) |
+
 # Using Cloudflare Workers
 
-This is totally free, since Cloudflare Workers Free tier gives you 100,000 requests per day, that should be enough for anybody for a private gateway.
+This is totally free, since Cloudflare Workers Free tier gives you 100,000
+requests per day, that should be enough for anybody for a private gateway.
 
-To do that you need to register/login to https://www.cloudflare.com/, then you go to my [Cloudflare Workers Playground](https://workers.cloudflare.com/playground?name=p2p-gateway#LYVwNgLglgDghgJwgegGYHsHALQBM4RwDcABAEbogB2+CAngLzbPYDqApmQNJQQBimYACFKNRHQAsZAMwB2AB4ARAPJQJAGQByEAEwBZABJ8AXCxYduvAVhHVakmQpVqtuw3wCwAKADC6KhDsAdiKUADOMOhhvFD+xiQYWHgExCRUcMDsDABE+IQAdABWYdmkqFBgQRlZuSlFJd5+AUEQ2AAqdDDs8XAwMGBQAMYEsVTIhXAAbnBhgwiwEADUwOi44Oze3uzykUgkuOyocOAQJADeXgCQ6Znx2QCi8hn97CQAggAKAJLZADRXhAA5mF4gBtbLbZ6VP4kbK9KAw7IIdgRfxhdjZAC6-wAvkQvN4zMwLDx+IJbGJ6FI5EpVBptPojI1-IFgqFUdFoHEEoJkoRSDcalAaNt6qUEhUqpkcsKDvIxczmsEOl0en0BsMuWMJtNZvMYEsVmtKpsvIM0ac2vd1PcAOIAJTeegA+j4vop7c6AKr29QkBiwgAWEAgMBByGQ5uR+UClUBCAy+UwgOQyLClAQgxRkaguAQMfkEFKZotJDdHtdbx8BnuzrabXUzoAyvcfMpNIom-6SAA2AAMJAAVL2+6QIyQAIwkQMZrxeba7U4HI4nc5eEgkGZ0KiDBLsCCDQMACmRAEcQCiIL8SEFJtfBhB5ABKNcbjfmqhhU6DAYtL4wbszwvL98kDdg4AOBAwnyQF9yPbIfD4bAmiodgH2FQFsC+D5siffE3xIKBUBII8AEIfygP8YBfC4CI3ZEIBABAqDSdgAHcSHtFFIk-dh4L0cJoioQESAoloSGwmEzhIL8CBAEESAkPsBxxPD1zfHE5wIj8v1E3MoO7OA2LgXgSFgiA2nYOME2AHx9LCI8H2ffF1I3IiSNI8J-y+Kg7LzByxICf973sp8aNct8GKYljUI4rjUV4o8qHAMBr1ouiN1kxiFKU6R-gyzLCGyyzCzuawyFzA4qD+CKN1U-CNK0t8dNOJiwG7WKSB9dQT3Yc9L3yNq1Ii8c9HYTMmLoeMMk3FFAUGYASCNdgIvc3r+pAzIIBnXB-QYANsg+ZQmzabISAAMnOkg2vyeBtsFPaDuQOA5oW3DXzolqbxoSJhQgD5EBmgMbvRRBDwBmzoPM+CMTUjK1tIoJcF+gIIYycKCpIKLmNYuLuLRPjsgEsIhJE-r6BIeAbP3cb4gxNKZKK+T4iUlS4bozTapISpWrDCBkQyL0EDABqCP5ugPoykA+YF4AhfagMDnNA4fS+PxgB4lojyRlH-sB4B2YyzruqPaWv1l+XDY00SCEPSW6OxmL2M4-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), press Deploy, set a short name (for example tg-aesgcm-proxy) and press Deploy.
+Register/login to https://www.cloudflare.com/, open the
+[Workers playground](https://workers.cloudflare.com/playground), replace the
+sample code with
+[`Gateways/CloudflareWorker/worker.js`](https://github.com/Mercurygram/Mercurygram/blob/Mercurygram/Gateways/CloudflareWorker/worker.js),
+press Deploy, set a short name (for example `tg-aesgcm-proxy`) and press Deploy
+again.
 
-Now you can just use the url shown after _Preview your Worker_ (for example: https://tg-aesgcm-proxy.your_username.workers.dev/) as _UnifiedPush PUT to POST gateway_ in _Notifications and Sounds_ Mercurygram settings.
+Now you can just use the url shown after _Preview your Worker_ (for example:
+https://tg-aesgcm-proxy.your_username.workers.dev/) as _UnifiedPush PUT to POST
+gateway_ in _Notifications and Sounds_ Mercurygram settings.
 
 Done!
 
+The Worker accepts requests only from the Telegram server ranges published at
+https://core.telegram.org/resources/cidr.txt, so it is not an open relay.
+
+The `/fcm/` route needs a VAPID key pair, which cannot travel in a playground
+deployment. If you use the built-in **Google FCM** distributor entry, deploy with
+[wrangler](https://developers.cloudflare.com/workers/wrangler/) instead:
+
+```
+$ git clone https://github.com/Mercurygram/Mercurygram.git
+$ cd Mercurygram/Gateways/CloudflareWorker
+$ aesgcm-proxy --generate-vapid           # or reuse a key pair you already have
+$ wrangler secret put VAPID_PRIVATE_KEY   # the VAPID_PRIVATE_KEY= value
+$ wrangler secret put VAPID_PUBLIC_KEY    # the "public key (paste into the app)" value
+$ wrangler deploy
+```
+
+Then paste the same public key into _Notifications and Sounds_, next to the
+gateway URL. See [The FCM route](#the-fcm-route) below.
+
 # Self-hosted on VPS / server
 
-There are two implementations of the gateway:
+There are two implementations for a server:
 
-- **Rust** — the production gateway, in its own repository: https://github.com/Mercurygram/aesgcm-proxy . A prebuilt multi-arch container image is published to `ghcr.io/mercurygram/aesgcm-proxy`.
-- **Python** — a reference implementation, in the main repository: https://github.com/Mercurygram/Mercurygram/tree/Mercurygram/Gateways/Python
+- **Rust** - the production gateway, in its own repository:
+  https://github.com/Mercurygram/aesgcm-proxy . A prebuilt multi-arch container
+  image is published to `ghcr.io/mercurygram/aesgcm-proxy`.
+- **Python** - a reference implementation, in the main repository:
+  https://github.com/Mercurygram/Mercurygram/tree/Mercurygram/Gateways/Python .
+  It covers the two UnifiedPush routes only: no `/fcm`, no VAPID signing, so the
+  built-in **Google FCM** distributor entry needs the Rust gateway or the Worker.
 
 Either way the gateway listens on a loopback port and you put a reverse proxy
 (like nginx) in front of it on a standard port (80 for http, 443 for https).
@@ -28,10 +73,53 @@ $ podman run -d --name aesgcm-proxy -p 127.0.0.1:8001:8001 ghcr.io/mercurygram/a
 ```
 
 (`docker run` works the same way.) Then point your reverse proxy at
-`127.0.0.1:8001` — see the nginx block below.
+`127.0.0.1:8001`, see the nginx block below.
 
-The repository also ships hardened `aesgcm-proxy.service` / `aesgcm-proxy.socket`
-systemd units for a non-container deployment.
+For a managed rootless deployment the repository ships a podman Quadlet unit,
+`aesgcm-proxy.container`: copy it to
+`~/.config/containers/systemd/aesgcm-proxy.container`, then
+`systemctl --user daemon-reload && systemctl --user enable --now aesgcm-proxy`.
+
+## Rust (bare metal)
+
+```
+$ cargo build --release
+```
+
+The default build links the system OpenSSL. For a fully static binary with no
+OpenSSL dependency, build with `rustls`:
+
+```
+$ cargo build --release --no-default-features --features rustls
+```
+
+Without socket activation the binary binds `127.0.0.1:8001`; `LISTEN_ADDR`
+overrides that. The repository also ships hardened `aesgcm-proxy.service` /
+`aesgcm-proxy.socket` systemd units, which pass the listening socket to the
+process (so `LISTEN_ADDR` is unused there).
+
+## The FCM route
+
+Only needed if you use the built-in **Google FCM** distributor entry (the one
+that needs no distributor app but lets Google see that a notification was
+delivered). FCM accepts a push only if it carries a VAPID signature, which
+Telegram does not send, so the gateway signs on its behalf.
+
+```
+$ aesgcm-proxy --generate-vapid
+VAPID_PRIVATE_KEY=<base64url private key>
+public key (paste into the app): <base64url public key>
+```
+
+Put `VAPID_PRIVATE_KEY` in the environment of the service (the systemd unit
+reads it from an `EnvironmentFile`, the Quadlet unit passes it through), and the
+public key into _Notifications and Sounds_, right below the gateway URL. The
+gateway URL and the public key only work as a pair: a gateway that does not hold
+the matching private half signs with a key FCM does not know and every push is
+rejected, so change both together or leave both alone.
+
+Leave the variable unset and `/fcm` answers 503 while every other route keeps
+working. A malformed value aborts startup.
 
 ## Python (reference)
 
@@ -52,7 +140,8 @@ UNIX socket instead of host:port), `--log-level`.
 ## Reverse proxy (nginx)
 
 Point nginx (or your reverse proxy) at the loopback port the gateway listens on
-(`8001` for the Rust container, `8000` for Python):
+(`8001` for the Rust container, `8000` for Python). The same block serves the
+`/fcm/` route, which uses the same two methods:
 
 ```
 server {
@@ -75,4 +164,3 @@ Test it by setting `http://your_host_or_ip/` as the _UnifiedPush PUT to POST
 gateway_ in Mercurygram settings. For the Python script, use systemd (or your
 init system) to keep it running; the Rust container is managed by
 podman/systemd as usual.
-```
