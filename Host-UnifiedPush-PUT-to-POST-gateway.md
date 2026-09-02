@@ -19,7 +19,7 @@ requests per day, that should be enough for anybody for a private gateway.
 Register/login to https://www.cloudflare.com/, open the
 [Workers playground](https://workers.cloudflare.com/playground), replace the
 sample code with
-[`Gateways/CloudflareWorker/worker.js`](https://github.com/Mercurygram/Mercurygram/blob/Mercurygram/Gateways/CloudflareWorker/worker.js),
+[`Gateways/CloudflareWorker/worker.mjs`](https://github.com/Mercurygram/Mercurygram/blob/Mercurygram/Gateways/CloudflareWorker/worker.mjs),
 press Deploy, set a short name (for example `tg-aesgcm-proxy`) and press Deploy
 again.
 
