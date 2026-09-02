@@ -39,11 +39,16 @@ deployment. If you use the built-in **Google FCM** distributor entry, deploy wit
 ```
 $ git clone https://github.com/Mercurygram/Mercurygram.git
 $ cd Mercurygram/Gateways/CloudflareWorker
-$ aesgcm-proxy --generate-vapid           # or reuse a key pair you already have
-$ wrangler secret put VAPID_PRIVATE_KEY   # the VAPID_PRIVATE_KEY= value
-$ wrangler secret put VAPID_PUBLIC_KEY    # the "public key (paste into the app)" value
+$ node generate-vapid.mjs                 # or reuse a key pair you already have
+$ wrangler secret put VAPID_PRIVATE_KEY   # the VAPID_PRIVATE_KEY= value it printed
+$ wrangler secret put VAPID_PUBLIC_KEY    # the VAPID_PUBLIC_KEY= value it printed
 $ wrangler deploy
 ```
+
+`generate-vapid.mjs` uses nothing beyond the Node that `wrangler` already
+requires, so the Rust gateway does not have to be installed to mint a key pair.
+The key pair it prints is the same format the Rust binary prints, and works in
+either gateway.
 
 Then paste the same public key into _Notifications and Sounds_, next to the
 gateway URL. See [The FCM route](#the-fcm-route) below.
@@ -110,6 +115,10 @@ $ aesgcm-proxy --generate-vapid
 VAPID_PRIVATE_KEY=<base64url private key>
 public key (paste into the app): <base64url public key>
 ```
+
+(Without the Rust binary at hand, `node generate-vapid.mjs` from
+`Gateways/CloudflareWorker/` in a checkout of the main repository mints the same
+kind of pair, using only Node.)
 
 Put `VAPID_PRIVATE_KEY` in the environment of the service (the systemd unit
 reads it from an `EnvironmentFile`, the Quadlet unit passes it through), and the
